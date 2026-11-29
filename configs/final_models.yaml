@@ -7,9 +7,9 @@
 # Labels are unique across splits and never reused for a different config: the default and the tuned
 # version of a config always have different labels (M3 vs M3tuned).
 #
-# PENDING JEDD: default vs tuned for the final M3 and ensemble. The Nov 26 proposal (Wed default for M3
-# and the ensemble, tuned for M1 / M2) is filled in under `headline`. To switch, edit `headline` only;
-# both versions stay in `models` / `ensembles`, so all comparisons remain available.
+# Final choice (Jedd, Nov 28; docs/decisions.md): M1 / M2 tuned, M3 and the ensemble = Wed default config.
+# Both versions stay in `models` / `ensembles`, so all comparisons remain available. `headline` is fixed
+# before the CP7 test run and is not changed after it.
 
 models:
   # ---- split A (trained on A/train, scored on A/val; A/test at CP7)
@@ -93,3 +93,92 @@ pairs_rollout:
   - [M2roll, M2]
   - [M3, P0b]
 rollout_reference: M2     # eval_rollout.py paired RMS reference
+
+# ---------------------------------------------------------------- CP7 test run (scripts/evaluate_test.py)
+# Written BEFORE the test run (docs/decisions.md, CP7). The registry sha256 is recorded in every
+# results/test_*.json, so this block cannot be edited after the run without it showing.
+test:
+  tier1: [M1, M2, M3, M3ens, M3act, M2roll, M1_Bs, M2_Bs, M3ens_Bs]   # verdict-bearing / headline
+  tier2: [M3tuned, M3ens_tuned, M4]          # reported, no verdict, cannot replace a headline model
+  baselines: {A: [P0a, P0b, B1, B2], B_s: [P0b, B1, B2]}   # refitted on train, val-chosen alphas reused
+  uncertainty: [M3ens, M3ens_Bs, M3ens_tuned]
+  rollout:
+    labels: [M1, M2, M3, M3ens, M3act, M2roll, M3tuned, M3ens_tuned, M4]   # split A models only
+    modes: [translational, full]
+    integrator: rk4
+    horizons_s: [0.1, 0.25, 0.5]
+    n_starts_per_flight: 200
+  timeseries: {label: M3ens, flight: fastest}     # F4: the A/test flight with the highest max speed
+  # one-step pairs on A/test: [a, b, subset]; a baseline name means the baseline of a's split
+  pairs_1step:
+    - [M2_Bs, M1_Bs, gt5]       # H1 primary (F), secondary (M)
+    - [M2_Bs, P0b, gt5]         # H1 secondary
+    - [M1_Bs, B1, gt5]
+    - [M3, M2, all]             # H2a primary (F and M)
+    - [M3, M2, gt5]
+    - [M3, B2, all]
+    - [M3act, M2, all]          # H2b primary (F), secondary (M)
+    - [M3act, M3, all]
+    - [M3act, B2, all]
+    - [M2roll, M2, all]         # H5 secondary: one-step cost
+    - [M2, M1, all]
+    - [M2, M1, gt5]
+    - [M2, P0b, all]
+    - [M1, B1, all]
+    - [M3, B1, all]
+    - [M3ens, M3, all]
+    - [M3tuned, M3, all]        # tier 2
+    - [M3ens_tuned, M3ens, all] # tier 2
+    - [M4, M3, all]             # tier 2
+  # rollout pairs on A/test (median, paired flight bootstrap); every model is also paired with the oracle
+  pairs_rollout:
+    - [M2, M1]
+    - [M2, P0b]
+    - [M3, M2]                  # H2a secondary (full mode, 0.5 s)
+    - [M3act, M2]               # H2b secondary (full mode, 0.5 s)
+    - [M2roll, M2]              # H5 primary (translational, 0.25 s), secondary (full; 0.5 s)
+    - [M3ens, M2]
+    - [M3ens, M3]
+    - [M3tuned, M3]             # tier 2
+    - [M3ens_tuned, M3ens]      # tier 2
+    - [M4, M3]                  # tier 2
+  # Machine-readable copy of the CP7 thresholds in docs/decisions.md (scripts/make_main_table.py applies
+  # them). Direction is always "a better than b" (a - b < 0). Verdict scale on per-seed 95% CIs:
+  # Contradicted = >= 2 seeds (1 for a seed-free pair) significant against; Supported = all seeds
+  # significant for; Partly = some for, none against; Mixed = some for, some against; else Not supported.
+  # Several metrics: all equal -> that verdict; else any Contradicted -> Mixed; else any Supported/Partly
+  # -> Partly; else any Mixed -> Mixed; else Not supported. Threshold: Supported if the statistic <= max.
+  # Uncertainty: per group, "rises" = sigma ratio (gt5/le5) CI lower bound > 1 and "covers" = coverage
+  # point estimate >= min_coverage; Supported = both for every group; Partly = any group rises or passes
+  # both; else Not supported.
+  hypotheses:
+    H1:
+      primary:   {kind: pair_1step, a: M2_Bs, b: M1_Bs, subset: gt5, metrics: [F]}
+      secondary:
+        - {kind: pair_1step, a: M2_Bs, b: M1_Bs, subset: gt5, metrics: [M]}
+        - {kind: pair_1step, a: M2_Bs, b: P0b, subset: gt5, metrics: [F, M]}
+    H2a:
+      primary:   {kind: pair_1step, a: M3, b: M2, subset: all, metrics: [F, M]}
+      secondary:
+        - {kind: pair_rollout, a: M3, b: M2, mode: full, horizon_s: 0.5, subset: all}
+        - {kind: pair_rollout, a: M3, b: M2, mode: full, horizon_s: 0.5, subset: gt5}
+    H2b:
+      primary:   {kind: pair_1step, a: M3act, b: M2, subset: all, metrics: [F]}
+      secondary:
+        - {kind: pair_1step, a: M3act, b: M2, subset: all, metrics: [M]}
+        - {kind: pair_rollout, a: M3act, b: M2, mode: full, horizon_s: 0.5, subset: all}
+    H3:
+      primary:   {kind: threshold, label: M3, metric: F, subset: all, stat: seed_mean, max: 0.419}   # 0.335 x 1.25, one-sided
+      secondary:
+        - {kind: threshold, label: M3ens, metric: F, subset: all, stat: point, max: 0.419}
+    H4a:
+      primary:   {kind: uncertainty, ensemble: M3ens, coverage_subset: all, level: "90", min_coverage: 0.85, groups: [F, M]}
+    H4b:
+      primary:   {kind: uncertainty, ensemble: M3ens_Bs, coverage_subset: gt5, level: "90", min_coverage: 0.85, groups: [F, M]}
+    H5:
+      primary:   {kind: pair_rollout, a: M2roll, b: M2, mode: translational, horizon_s: 0.25, subset: all}
+      secondary:
+        - {kind: pair_rollout, a: M2roll, b: M2, mode: full, horizon_s: 0.25, subset: all}
+        - {kind: pair_rollout, a: M2roll, b: M2, mode: translational, horizon_s: 0.5, subset: all}
+        - {kind: pair_rollout, a: M2roll, b: M2, mode: full, horizon_s: 0.5, subset: all}
+        - {kind: pair_1step, a: M2roll, b: M2, subset: all, metrics: [F]}

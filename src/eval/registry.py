@@ -43,6 +43,7 @@ class Registry:
     path: str
     sha256: str
     _label: dict = field(default_factory=dict)
+    test: dict = field(default_factory=dict)          # CP7 test-run plan (scripts/evaluate_test.py)
 
     # ---- lookups
     def labels(self, split: str | None = None, ensembles: bool = True) -> list[str]:
@@ -135,6 +136,9 @@ def load_registry(path: Path | str = REGISTRY_PATH) -> Registry:
     for a, b in pr:
         if a not in known or b not in known:
             raise ValueError(f"pairs_rollout: unknown label in {a} - {b}")
+    test = d.get("test", {}) or {}
+    if test:
+        _check_test(test, models, ens, known)
     ref = d.get("rollout_reference", "M2")
     if ref not in known:
         raise ValueError(f"rollout_reference {ref} unknown")
@@ -143,4 +147,55 @@ def load_registry(path: Path | str = REGISTRY_PATH) -> Registry:
     except ValueError:
         shown = str(path)
     return Registry(models, ens, d.get("headline", {}) or {}, p1, pr, ref, shown,
-                    hashlib.sha256(raw).hexdigest()[:16], label)
+                    hashlib.sha256(raw).hexdigest()[:16], label, test)
+
+
+def _check_test(t: dict, models: dict, ens: dict, known: set) -> None:
+    """The `test:` block (CP7): every label exists, tiers do not overlap, rollout labels are split A,
+    pairs and hypotheses name only evaluated labels."""
+    split = lambda lab: (models.get(lab) or ens.get(lab) or {}).get("split")      # noqa: E731
+    t1, t2 = list(t.get("tier1", [])), list(t.get("tier2", []))
+    if set(t1) & set(t2):
+        raise ValueError(f"test: labels in both tiers: {sorted(set(t1) & set(t2))}")
+    for lab in t1 + t2:
+        if lab not in models and lab not in ens:
+            raise ValueError(f"test: unknown label {lab}")
+    evaluated = set(t1) | set(t2)
+    for sp, bl in (t.get("baselines") or {}).items():
+        if sp not in ("A", "B_s") or not set(bl) <= {"P0a", "P0b", "B1", "B2"}:
+            raise ValueError(f"test.baselines: bad entry {sp}: {bl}")
+    for lab in t.get("uncertainty", []):
+        if lab not in ens or lab not in evaluated:
+            raise ValueError(f"test.uncertainty: {lab} is not an evaluated ensemble")
+    ro = t.get("rollout") or {}
+    for lab in ro.get("labels", []):
+        if lab not in evaluated or split(lab) != "A":
+            raise ValueError(f"test.rollout: {lab} must be an evaluated split-A label")
+    for m in ro.get("modes", []):
+        if m not in ("translational", "full"):
+            raise ValueError(f"test.rollout: bad mode {m}")
+    base = {"P0a", "P0b", "B1", "B2"}
+    for a, b, sub in t.get("pairs_1step", []):
+        if a not in evaluated or (b not in evaluated and b not in base) or sub not in ("all", "gt5"):
+            raise ValueError(f"test.pairs_1step: bad pair {a} - {b} ({sub})")
+        if b in evaluated and split(a) != split(b):
+            raise ValueError(f"test.pairs_1step: {a} and {b} are on different splits")
+    ro_labels = set(ro.get("labels", [])) | {"oracle", "P0b"}
+    for a, b in t.get("pairs_rollout", []):
+        if a not in ro_labels or b not in ro_labels:
+            raise ValueError(f"test.pairs_rollout: {a} - {b} not in the rollout labels")
+    p1 = {(a, b, s) for a, b, s in t.get("pairs_1step", [])}
+    pr = {(a, b) for a, b in t.get("pairs_rollout", [])}
+    for h, spec in (t.get("hypotheses") or {}).items():
+        for c in [spec["primary"], *spec.get("secondary", [])]:
+            k = c["kind"]
+            if k == "pair_1step" and (c["a"], c["b"], c["subset"]) not in p1:
+                raise ValueError(f"test.hypotheses.{h}: pair {c['a']} - {c['b']} ({c['subset']}) not in pairs_1step")
+            if k == "pair_rollout" and ((c["a"], c["b"]) not in pr or c["mode"] not in ro.get("modes", [])):
+                raise ValueError(f"test.hypotheses.{h}: rollout pair {c['a']} - {c['b']} / {c['mode']} not evaluated")
+            if k == "threshold" and c["label"] not in evaluated:
+                raise ValueError(f"test.hypotheses.{h}: {c['label']} not evaluated")
+            if k == "uncertainty" and c["ensemble"] not in t.get("uncertainty", []):
+                raise ValueError(f"test.hypotheses.{h}: {c['ensemble']} not in test.uncertainty")
+            if k not in ("pair_1step", "pair_rollout", "threshold", "uncertainty"):
+                raise ValueError(f"test.hypotheses.{h}: unknown kind {k}")
