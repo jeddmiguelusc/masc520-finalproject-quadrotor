@@ -31,7 +31,8 @@ SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4
 COLOR = {"M1": SLOTS[0], "M2": SLOTS[1], "M3": SLOTS[2], "M3ens": SLOTS[3], "M3act": SLOTS[4], "M2roll": SLOTS[5],
          "M4": SLOTS[6], "M3tuned": SLOTS[7], "M3ens_tuned": SLOTS[7],
          "M1_Bs": SLOTS[0], "M2_Bs": SLOTS[1], "M3ens_Bs": SLOTS[3],
-         "P0b": "#9c9c9c", "B1": "#666666", "oracle": "#383838"}
+         "P0b": "#9c9c9c", "B1": "#666666", "B2": "#383838", "oracle": "#383838"}
+BASE_LS = {"P0b": "--", "B1": "--", "B2": "-."}
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 plt.rcParams.update({"font.size": 10, "axes.edgecolor": TEXT2, "axes.labelcolor": TEXT, "xtick.color": TEXT2,
                      "ytick.color": TEXT2, "axes.spines.top": False, "axes.spines.right": False,
@@ -48,9 +49,12 @@ def save(fig, out: Path, name: str, made: dict):
     made[name.split("_")[0]] = str(out / f"{name}.png")
 
 
-def bin_axis(ax, labels):
+def bin_axis(ax, labels, n_flights=None):
     ax.set_xticks(range(len(labels)))
-    ax.set_xticklabels([lab.replace("-inf", "+").replace("inf", "") for lab in labels])
+    txt = [lab.replace("-inf", "+").replace("inf", "") for lab in labels]
+    if n_flights:
+        txt = [f"{t}\n{n} flight{'s' if n != 1 else ''}" for t, n in zip(txt, n_flights)]
+    ax.set_xticklabels(txt, fontsize=8.5 if n_flights else None)
     ax.set_xlabel("speed bin |v| [m/s]")
 
 
@@ -83,28 +87,30 @@ def _band(ax, x, c, color, label, ls="-"):
 
 def f3(models, out, made, ev):
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.8))
-    panels = [("A", ["P0b", "B1", "M1", "M2", "M3", "M3ens"], "(a) trained on A/train"),
-              ("B_s", ["P0b", "B1", "M1_Bs", "M2_Bs", "M3ens_Bs"], "(b) trained on |v| ≤ 5 m/s only (B_s)")]
+    panels = [("A", ["P0b", "B1", "B2", "M1", "M2", "M3", "M3ens"], "(a) trained on A/train"),
+              ("B_s", ["P0b", "B1", "B2", "M1_Bs", "M2_Bs", "M3ens_Bs"], "(b) trained on |v| ≤ 5 m/s only (B_s)")]
     for ax, (split, labs, title) in zip(axs, panels):
-        bins = None
+        bins, nfl = None, None
         for lab in labs:
-            src = models["baselines"].get(f"{lab}|{split}") if lab in ("P0b", "B1") else models["labels"].get(lab)
+            base = lab in BASE_LS
+            src = models["baselines"].get(f"{lab}|{split}") if base else models["labels"].get(lab)
             if src is None:
                 continue
             bs = src["by_speed_ci"]
             bins = list(bs)
+            nfl = [bs[b]["n_flights"] for b in bins]
             _band(ax, range(len(bins)), [bs[b]["F"] for b in bins], COLOR[lab],
-                  lab + (" (B_s)" if split == "B_s" and lab in ("P0b", "B1") else ""), "--" if lab in ("P0b", "B1") else "-")
+                  lab + (" (B_s)" if split == "B_s" and base else ""), BASE_LS.get(lab, "-"))
         if bins:
-            bin_axis(ax, bins)
+            bin_axis(ax, bins, nfl)
             if split == "B_s":
                 ax.axvspan(-0.5, 1.5, color=GRID, alpha=0.6, lw=0)
                 ax.text(0.5, 0.97, "training speeds", ha="center", va="top", color=TEXT2, fontsize=9,
                         transform=ax.get_xaxis_transform())
         ax.set_ylabel("force RMSE F [N]"); ax.set_title(title, loc="left", fontsize=10, color=TEXT)
         ax.legend(fontsize=8.5, loc="upper center" if split == "B_s" else "upper left")
-    fig.suptitle(f"F3  Force error vs speed on {ev} (mean over seeds, 95% flight-bootstrap CI)", x=0.01, ha="left",
-                 fontsize=11, color=TEXT)
+    fig.suptitle(f"F3  Force error vs speed on {ev} (mean over seeds; band = 95% flight-bootstrap CI, none for a "
+                 f"1-flight bin; B2 = ridge on 50 ms vel/rate history only)", x=0.01, ha="left", fontsize=11, color=TEXT)
     save(fig, out, "F3_force_rmse_vs_speed", made)
 
 
@@ -116,8 +122,8 @@ def f4(ts, out, made, ev):
     fig, axs = plt.subplots(4, 1, figsize=(8, 7), sharex=True, gridspec_kw={"height_ratios": [1, 1, 1, 0.7]})
     for k, (ax, name) in enumerate(zip(axs, ("Fx", "Fy", "Fz"))):
         ax.fill_between(t[w], mu[w, k] - 2 * sg[w, k], mu[w, k] + 2 * sg[w, k], color=COLOR[lab], alpha=0.3, lw=0,
-                        label=f"{lab} ±2σ")
-        ax.plot(t[w], Y[w, k], color=TEXT, lw=1.0, label="measured (target)")
+                        label=f"{lab} ±2σ (per component)")
+        ax.plot(t[w], Y[w, k], color=TEXT, lw=1.0, label="force target (m·acc, from logged data)")
         ax.plot(t[w], mu[w, k], color=COLOR[lab], lw=1.4, label=f"{lab} mean")
         ax.set_ylabel(f"{name} [N]")
     axs[0].legend(ncol=3, fontsize=8.5, loc="upper left", bbox_to_anchor=(0, 1.35))
@@ -148,8 +154,9 @@ def f5(ro, out, made, ev):
             ax.set_xticks(hz); ax.set_xlabel("horizon [s]"); ax.set_ylabel("median position error [cm]")
             ax.set_title(f"{mode} mode, {'all starts' if sub == 'all' else '|v0| > 5 m/s'}", loc="left", fontsize=10)
     axs[0, 0].legend(fontsize=8.5, ncol=2)
-    fig.suptitle(f"F5  Rollout error vs horizon on {ev} (RK4; mean over seeds, 95% CI)", x=0.01, ha="left",
-                 fontsize=11, color=TEXT)
+    fig.suptitle(f"F5  Rollout error vs horizon on {ev}: median over starts (mean over seeds), 95% flight-bootstrap CI, "
+                 f"RK4.\nTranslational mode replays recorded attitude/rates; oracle = recorded force/torque targets "
+                 f"(a recorded-input reference)", x=0.01, ha="left", fontsize=10.5, color=TEXT)
     save(fig, out, "F5_rollout_vs_horizon", made)
 
 
@@ -165,7 +172,7 @@ def f6(unc, out, made, ev):
             x = range(len(bins))
             ax.plot(x, [bs[b]["rmse"] for b in bins], color=SLOTS[0], marker="o", ms=4, label="actual RMSE")
             ax.plot(x, [bs[b]["sigma_rms"] for b in bins], color=SLOTS[1], marker="s", ms=4, ls="--", label="predicted σ (rms)")
-            bin_axis(ax, bins)
+            bin_axis(ax, bins, [bs[b].get("n_flights") for b in bins] if all("n_flights" in bs[b] for b in bins) else None)
             ax.set_ylim(bottom=0)
             if lab.endswith("_Bs"):
                 ax.axvspan(-0.5, 1.5, color=GRID, alpha=0.6, lw=0)
@@ -188,7 +195,7 @@ def f7(models, out, made, ev, lab="M3ens"):
     for c in cells:
         if c["bin"] not in bins:
             bins.append(c["bin"])
-    order = {b: i for i, b in enumerate(["0-2", "2-5", "5-8", "8-11", "11-14", "14-inf"])}
+    order = {b: i for i, b in enumerate(["0-2", "2-5", "5-8", "8-11", "11-14", ">14", "14-inf"])}
     bins.sort(key=lambda b: order.get(b, 99))
     Z = np.full((len(types), len(bins)), np.nan)
     thin = np.zeros_like(Z, bool)
