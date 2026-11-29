@@ -1,0 +1,519 @@
+{
+ "source": "scripts/evaluate_test.py",
+ "part": "test",
+ "registry": {
+  "path": "configs/final_models.yaml",
+  "sha256": "3bc111e6519fcc11",
+  "labels": {
+   "M1": [
+    "m1_mlp_tuned_seed0",
+    "m1_mlp_tuned_seed1",
+    "m1_mlp_tuned_seed2"
+   ],
+   "M2": [
+    "m2_hybrid_mlp_tuned_seed0",
+    "m2_hybrid_mlp_tuned_seed1",
+    "m2_hybrid_mlp_tuned_seed2"
+   ],
+   "M3": [
+    "m3_hybrid_tcn_seed0",
+    "m3_hybrid_tcn_seed1",
+    "m3_hybrid_tcn_seed2"
+   ],
+   "M3tuned": [
+    "m3_hybrid_tcn_tuned_seed0",
+    "m3_hybrid_tcn_tuned_seed1",
+    "m3_hybrid_tcn_tuned_seed2"
+   ],
+   "M3act": [
+    "m3_hybrid_tcn_act_seed0",
+    "m3_hybrid_tcn_act_seed1",
+    "m3_hybrid_tcn_act_seed2"
+   ],
+   "M3act_tuned": [
+    "m3_hybrid_tcn_act_tuned_seed0",
+    "m3_hybrid_tcn_act_tuned_seed1",
+    "m3_hybrid_tcn_act_tuned_seed2"
+   ],
+   "M3nll": [
+    "m3_ens_seed0",
+    "m3_ens_seed1",
+    "m3_ens_seed2"
+   ],
+   "M3nll_tuned": [
+    "m3_ens_tuned_seed0",
+    "m3_ens_tuned_seed1",
+    "m3_ens_tuned_seed2"
+   ],
+   "M4": [
+    "m4_hybrid_transformer_seed0",
+    "m4_hybrid_transformer_seed1",
+    "m4_hybrid_transformer_seed2"
+   ],
+   "M2roll": [
+    "m2_hybrid_mlp_rollft_seed0",
+    "m2_hybrid_mlp_rollft_seed1",
+    "m2_hybrid_mlp_rollft_seed2"
+   ],
+   "M1_Bs": [
+    "m1_mlp_Bs_tuned_seed0",
+    "m1_mlp_Bs_tuned_seed1",
+    "m1_mlp_Bs_tuned_seed2"
+   ],
+   "M2_Bs": [
+    "m2_hybrid_mlp_Bs_tuned_seed0",
+    "m2_hybrid_mlp_Bs_tuned_seed1",
+    "m2_hybrid_mlp_Bs_tuned_seed2"
+   ],
+   "M3_Bs": [
+    "m3_hybrid_tcn_Bs_seed0"
+   ],
+   "M3tuned_Bs": [
+    "m3_hybrid_tcn_Bs_tuned_seed0",
+    "m3_hybrid_tcn_Bs_tuned_seed1",
+    "m3_hybrid_tcn_Bs_tuned_seed2"
+   ]
+  },
+  "ensembles": {
+   "M3ens": [
+    "m3_ens_seed0",
+    "m3_ens_seed1",
+    "m3_ens_seed2"
+   ],
+   "M3ens_tuned": [
+    "m3_ens_tuned_seed0",
+    "m3_ens_tuned_seed1",
+    "m3_ens_tuned_seed2"
+   ],
+   "M3ens_Bs": [
+    "m3_ens_Bs_seed0",
+    "m3_ens_Bs_seed1",
+    "m3_ens_Bs_seed2"
+   ],
+   "M3ens_tuned_Bs": [
+    "m3_ens_Bs_tuned_seed0",
+    "m3_ens_Bs_tuned_seed1",
+    "m3_ens_Bs_tuned_seed2"
+   ]
+  },
+  "headline": {
+   "A": [
+    "M1",
+    "M2",
+    "M3",
+    "M3ens"
+   ],
+   "B_s": [
+    "M1_Bs",
+    "M2_Bs"
+   ],
+   "rollout": [
+    "M1",
+    "M2",
+    "M3",
+    "M3ens"
+   ]
+  }
+ },
+ "registry_test": {
+  "tier1": [
+   "M1",
+   "M2",
+   "M3",
+   "M3ens",
+   "M3act",
+   "M2roll",
+   "M1_Bs",
+   "M2_Bs",
+   "M3ens_Bs"
+  ],
+  "tier2": [
+   "M3tuned",
+   "M3ens_tuned",
+   "M4"
+  ],
+  "baselines": {
+   "A": [
+    "P0a",
+    "P0b",
+    "B1",
+    "B2"
+   ],
+   "B_s": [
+    "P0b",
+    "B1",
+    "B2"
+   ]
+  },
+  "uncertainty": [
+   "M3ens",
+   "M3ens_Bs",
+   "M3ens_tuned"
+  ],
+  "rollout": {
+   "labels": [
+    "M1",
+    "M2",
+    "M3",
+    "M3ens",
+    "M3act",
+    "M2roll",
+    "M3tuned",
+    "M3ens_tuned",
+    "M4"
+   ],
+   "modes": [
+    "translational",
+    "full"
+   ],
+   "integrator": "rk4",
+   "horizons_s": [
+    0.1,
+    0.25,
+    0.5
+   ],
+   "n_starts_per_flight": 200
+  },
+  "timeseries": {
+   "label": "M3ens",
+   "flight": "fastest"
+  },
+  "pairs_1step": [
+   [
+    "M2_Bs",
+    "M1_Bs",
+    "gt5"
+   ],
+   [
+    "M2_Bs",
+    "P0b",
+    "gt5"
+   ],
+   [
+    "M1_Bs",
+    "B1",
+    "gt5"
+   ],
+   [
+    "M3",
+    "M2",
+    "all"
+   ],
+   [
+    "M3",
+    "M2",
+    "gt5"
+   ],
+   [
+    "M3",
+    "B2",
+    "all"
+   ],
+   [
+    "M3act",
+    "M2",
+    "all"
+   ],
+   [
+    "M3act",
+    "M3",
+    "all"
+   ],
+   [
+    "M3act",
+    "B2",
+    "all"
+   ],
+   [
+    "M2roll",
+    "M2",
+    "all"
+   ],
+   [
+    "M2",
+    "M1",
+    "all"
+   ],
+   [
+    "M2",
+    "M1",
+    "gt5"
+   ],
+   [
+    "M2",
+    "P0b",
+    "all"
+   ],
+   [
+    "M1",
+    "B1",
+    "all"
+   ],
+   [
+    "M3",
+    "B1",
+    "all"
+   ],
+   [
+    "M3ens",
+    "M3",
+    "all"
+   ],
+   [
+    "M3tuned",
+    "M3",
+    "all"
+   ],
+   [
+    "M3ens_tuned",
+    "M3ens",
+    "all"
+   ],
+   [
+    "M4",
+    "M3",
+    "all"
+   ]
+  ],
+  "pairs_rollout": [
+   [
+    "M2",
+    "M1"
+   ],
+   [
+    "M2",
+    "P0b"
+   ],
+   [
+    "M3",
+    "M2"
+   ],
+   [
+    "M3act",
+    "M2"
+   ],
+   [
+    "M2roll",
+    "M2"
+   ],
+   [
+    "M3ens",
+    "M2"
+   ],
+   [
+    "M3ens",
+    "M3"
+   ],
+   [
+    "M3tuned",
+    "M3"
+   ],
+   [
+    "M3ens_tuned",
+    "M3ens"
+   ],
+   [
+    "M4",
+    "M3"
+   ]
+  ],
+  "hypotheses": {
+   "H1": {
+    "primary": {
+     "kind": "pair_1step",
+     "a": "M2_Bs",
+     "b": "M1_Bs",
+     "subset": "gt5",
+     "metrics": [
+      "F"
+     ]
+    },
+    "secondary": [
+     {
+      "kind": "pair_1step",
+      "a": "M2_Bs",
+      "b": "M1_Bs",
+      "subset": "gt5",
+      "metrics": [
+       "M"
+      ]
+     },
+     {
+      "kind": "pair_1step",
+      "a": "M2_Bs",
+      "b": "P0b",
+      "subset": "gt5",
+      "metrics": [
+       "F",
+       "M"
+      ]
+     }
+    ]
+   },
+   "H2a": {
+    "primary": {
+     "kind": "pair_1step",
+     "a": "M3",
+     "b": "M2",
+     "subset": "all",
+     "metrics": [
+      "F",
+      "M"
+     ]
+    },
+    "secondary": [
+     {
+      "kind": "pair_rollout",
+      "a": "M3",
+      "b": "M2",
+      "mode": "full",
+      "horizon_s": 0.5,
+      "subset": "all"
+     },
+     {
+      "kind": "pair_rollout",
+      "a": "M3",
+      "b": "M2",
+      "mode": "full",
+      "horizon_s": 0.5,
+      "subset": "gt5"
+     }
+    ]
+   },
+   "H2b": {
+    "primary": {
+     "kind": "pair_1step",
+     "a": "M3act",
+     "b": "M2",
+     "subset": "all",
+     "metrics": [
+      "F"
+     ]
+    },
+    "secondary": [
+     {
+      "kind": "pair_1step",
+      "a": "M3act",
+      "b": "M2",
+      "subset": "all",
+      "metrics": [
+       "M"
+      ]
+     },
+     {
+      "kind": "pair_rollout",
+      "a": "M3act",
+      "b": "M2",
+      "mode": "full",
+      "horizon_s": 0.5,
+      "subset": "all"
+     }
+    ]
+   },
+   "H3": {
+    "primary": {
+     "kind": "threshold",
+     "label": "M3",
+     "metric": "F",
+     "subset": "all",
+     "stat": "seed_mean",
+     "max": 0.419
+    },
+    "secondary": [
+     {
+      "kind": "threshold",
+      "label": "M3ens",
+      "metric": "F",
+      "subset": "all",
+      "stat": "point",
+      "max": 0.419
+     }
+    ]
+   },
+   "H4a": {
+    "primary": {
+     "kind": "uncertainty",
+     "ensemble": "M3ens",
+     "coverage_subset": "all",
+     "level": "90",
+     "min_coverage": 0.85,
+     "groups": [
+      "F",
+      "M"
+     ]
+    }
+   },
+   "H4b": {
+    "primary": {
+     "kind": "uncertainty",
+     "ensemble": "M3ens_Bs",
+     "coverage_subset": "gt5",
+     "level": "90",
+     "min_coverage": 0.85,
+     "groups": [
+      "F",
+      "M"
+     ]
+    }
+   },
+   "H5": {
+    "primary": {
+     "kind": "pair_rollout",
+     "a": "M2roll",
+     "b": "M2",
+     "mode": "translational",
+     "horizon_s": 0.25,
+     "subset": "all"
+    },
+    "secondary": [
+     {
+      "kind": "pair_rollout",
+      "a": "M2roll",
+      "b": "M2",
+      "mode": "full",
+      "horizon_s": 0.25,
+      "subset": "all"
+     },
+     {
+      "kind": "pair_rollout",
+      "a": "M2roll",
+      "b": "M2",
+      "mode": "translational",
+      "horizon_s": 0.5,
+      "subset": "all"
+     },
+     {
+      "kind": "pair_rollout",
+      "a": "M2roll",
+      "b": "M2",
+      "mode": "full",
+      "horizon_s": 0.5,
+      "subset": "all"
+     },
+     {
+      "kind": "pair_1step",
+      "a": "M2roll",
+      "b": "M2",
+      "subset": "all",
+      "metrics": [
+       "F"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "splits_sha256": "daef68cefa78479e",
+ "raw_file": "cache/test_raw.npz",
+ "written": "2026-11-28T23:55:38-08:00",
+ "wall_time_s": 299.2,
+ "files": [
+  "test_models.json",
+  "test_rollout_errors_full.npz",
+  "test_rollout_errors_translational.npz",
+  "test_rollout_full.json",
+  "test_rollout_translational.json",
+  "test_timeseries.npz",
+  "test_uncertainty.json"
+ ]
+}

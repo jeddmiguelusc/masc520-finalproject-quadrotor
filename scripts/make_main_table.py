@@ -229,14 +229,14 @@ def main(argv=None) -> str:
         hz = [f"{h:g}" for h in r["horizons_s"] if h >= 0.25]
         w(f"## 3{'a' if mode == 'translational' else 'b'}. Rollout position error, {mode} mode "
           f"({r['integrator']}, {r['n_starts']} starts, {r['n_gt5']} with |v0| > 5): median cm [95% CI]\n")
-        w("| Model | " + " | ".join(f"{h} s all" for h in hz) + " | " + " | ".join(f"{h} s >5" for h in hz) + " | diverged |")
+        w("| Model | " + " | ".join(f"{h} s all" for h in hz) + " | " + " | ".join(f"{h} s >5" for h in hz) + f" | diverged by {hz[-1]} s |")
         w("|---|" + "---|" * (2 * len(hz) + 1))
         for lab in ROLL_ORDER:
             s = r["label_summary"].get(lab)
             if s is None:
                 continue
             cells = [ci(s.get(f"{sub}|{h}", {}).get("median"), 2, 100) for sub in ("all", "gt5") for h in hz]
-            div = sum(v.get("n_diverged", 0) for k, v in s.items() if k != "seeds")
+            div = s.get(f"all|{hz[-1]}", {}).get("n_diverged", 0)        # starts diverged by the last horizon (all seeds)
             w(f"| {lab} | " + " | ".join(cells) + f" | {div} |")
         w("")
 
