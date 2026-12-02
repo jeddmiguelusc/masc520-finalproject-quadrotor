@@ -2,7 +2,7 @@
 
 One entry per checkpoint, written by the author. Format: what was decided, why, evidence (file/number).
 
-## CP0 — Setup (2026-11-24)
+## CP0: Setup (2026-11-24)
 
 - "Data from NeuroBEM server is accessable and accesses and skips raw data and goes through flights, readme, and testset. Raw data not committed to the repo because the zip is too big for Github's limits."
 
@@ -10,7 +10,7 @@ One entry per checkpoint, written by the author. Format: what was decided, why, 
 
 ## CP2
 - "Decide to only include data in flight, cutting al the samples when in contact. This is because the physics is entirely different and influences the flight data."
-## CP7 — Test-run plan and hypothesis thresholds (2026-11-28, written before the test run)
+## CP7: Test-run plan and hypothesis thresholds (2026-11-28, written before the test run)
 
 Test set: A/test, 10 flights, 164,111 samples, evaluated once by scripts/evaluate_test.py.
 Metric: paper-definition RMSE (F N, M N·m); paired diffs a − b per seed, 95% flight-bootstrap CI
@@ -27,7 +27,7 @@ Not supported. Five primary tests, no multiplicity correction; everything else i
 - H1 (hybrid > NN-only, extrapolation): primary M2_Bs − M1_Bs, F, A/test |v| > 5 < 0.
   Secondary: M (prior's torque terms are weak on B_s: train R² 0.09–0.47); M2_Bs − P0b(B_s).
 - H2a (state + actuator history): primary M3 − M2, F and M, A/test all < 0.
-  Secondary (pre-stated from validation): history hurts long closed rollouts — M3 − M2 full-mode
+  Secondary (pre-stated from validation): history hurts long closed rollouts: M3 − M2 full-mode
   median 0.5 s, all and |v| > 5.
 - H2b (actuator-only history): primary M3act − M2, F < 0. Secondary: M; full-mode 0.5 s.
 - H3 (replication): 3-seed mean M3 F on A/test ≤ 0.419 N (0.335 × 1.25), one-sided; CI reported.

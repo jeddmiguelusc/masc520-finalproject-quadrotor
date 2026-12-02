@@ -1,4 +1,4 @@
-# AGENTS.md — MASC 520 final project (NeuroBEM quadrotor dynamics)
+# AGENTS.md: MASC 520 final project (NeuroBEM quadrotor dynamics)
 
 Shared instructions for every AI agent working in this repo (Claude Code, Claude desktop app, Antigravity, Cursor, Codex, ...).
 Owner: Jedd. Solo project. AI use is allowed and is cited in the report.
@@ -13,7 +13,7 @@ Owner: Jedd. Solo project. AI use is allowed and is cited in the report.
   checkpoint; done; files created/changed; key numbers with their source file in `results/`; decisions + rejected alternatives; open issues; next step.
 - Never rewrite old entries. Put corrections in a new entry.
 - If scope, dates or cuts changed, update `docs/ai/project-plan.md`.
-- Name the tool you are in the entry title, e.g. `## 2026-11-28 (Claude Code) — CP7: ...`.
+- Name the tool you are in the entry title, e.g. `## 2026-11-28 (Claude Code): CP7: ...`.
 - Tell Jedd which plan-doc checkboxes to tick. The living checklist is a claude.ai artifact, and only Claude on claude.ai can edit it.
 
 ## Hard rules
