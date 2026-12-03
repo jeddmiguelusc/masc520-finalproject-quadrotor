@@ -157,7 +157,7 @@ processed data is ~627 MB. `scripts/download_data.sh` fetches it from the origin
 ## AI assistance
 
 I used AI tools on this project. Claude (Anthropic) wrote much
-of the code from my specifications and helped plan and review the analysis; Codex and Antigravity
+of the code from my specifications and helped plan and review the analysis and organize GitHub; Codex and Antigravity
 did read-only code reviews. I made the design and evaluation decisions, ran every experiment on
 my own machine, and logged the decisions in [`docs/decisions.md`](docs/decisions.md). Every
 number I report is read from a file in `results/`.
