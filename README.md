@@ -8,14 +8,14 @@ when it only has to learn what a simple physics model leaves over. I then pushed
 questions the paper doesn't answer directly:
 
 1. What happens when the model is tested at speeds it never saw during training?
-2. Does an ensemble *know* when it is out of its depth (does its uncertainty grow with speed)?
+2. Does an ensemble know when it is out of its depth (does its uncertainty grow with speed)?
 3. Do good one-step predictions still hold up when the model is integrated forward in time?
 
 ![Force error vs speed on the test flights](results/figures/F3_force_rmse_vs_speed.png)
 
 ## Results at a glance
 
-All numbers below come from the test set, which I evaluated **once** (Nov 28, 2026), after every
+All numbers below come from the test set, which I evaluated, after every
 modeling decision was fixed. The full tables with 95% confidence intervals, rollout results and
 uncertainty metrics are in [`results/main_table.md`](results/main_table.md).
 
@@ -30,7 +30,7 @@ mean over 3 seeds):
 | M1 | MLP on the current sample | 0.263 | 0.0068 |
 | M2 | physics prior + MLP that learns the residual | 0.225 | 0.0070 |
 | M3 | physics prior + temporal conv net (TCN) over 50 ms of history | 0.183 | 0.0027 |
-| M3ens | ensemble of 3 M3-style networks with Gaussian outputs | **0.149** | **0.0023** |
+| M3ens | ensemble of 3 M3-style networks with Gaussian outputs | 0.149 | 0.0023 |
 
 For context, NeuroBEM reports 0.335 N on its own test trajectories. That is a different flight
 split, so it is a reference point, not a head-to-head comparison.
@@ -156,7 +156,7 @@ processed data is ~627 MB. `scripts/download_data.sh` fetches it from the origin
 
 ## AI assistance
 
-I used AI tools heavily on this project, which the course allows. Claude (Anthropic) wrote most
+I used AI tools on this project. Claude (Anthropic) wrote much
 of the code from my specifications and helped plan and review the analysis; Codex and Antigravity
 did read-only code reviews. I made the design and evaluation decisions, ran every experiment on
 my own machine, and logged the decisions in [`docs/decisions.md`](docs/decisions.md). Every
